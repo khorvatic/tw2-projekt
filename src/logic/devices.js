@@ -11,3 +11,15 @@ export const filterDevices = (devices, { query, type }) => {
       return matchesQuery && matchesType;
   })
 }
+
+const getSortValue = (device, key) =>
+  key === "client" ? device.client?.name ?? "" : device[key];
+
+export const sortDevices = (devices, { key, direction }) => {
+  const factor = direction === "asc" ? 1 : -1;
+  const compare = (a, b) =>
+    factor * getSortValue(a, key)
+            .localeCompare(getSortValue(b, key), "hr");
+
+  return devices.toSorted(compare);
+};
