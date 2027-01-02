@@ -5,6 +5,7 @@ import DeviceFilters from "../components/DeviceFilters";
 import SortableHeader from "../components/SortableHeader";
 import Pagination from "../components/Pagination";
 import { paginate, getPageCount } from "../logic/pagination";
+import { Link } from "react-router";
 
 export default function DevicesPage() {
   const [status, setStatus] = useState("idle");
@@ -76,6 +77,7 @@ export default function DevicesPage() {
 
   return (
     <>
+      <h1>Uređaji</h1>
       <DeviceFilters
         query={query}
         type={type}
@@ -103,7 +105,7 @@ export default function DevicesPage() {
           <tbody>{pageDevices.map(device =>
             <tr key={device.id}>
               <td>{device.brand}</td>
-              <td>{device.model}</td>
+              <td><Link to={`/devices/${device.id}`}>{device.model}</Link></td>
               <td>{device.type}</td>
               <td>{device.serialNumber}</td>
               <td>{device.client?.name}</td>
