@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { getDevices } from "../services/deviceService";
-import { filterDevices } from "../logic/devices";
+import { filterDevices, sortDevices } from "../logic/devices";
 import DeviceFilters from "../components/DeviceFilters";
-import { sortDevices } from "../logic/devices";
 import SortableHeader from "../components/SortableHeader";
+import Pagination from "../components/Pagination";
+import { paginate, getPageCount } from "../logic/pagination";
 
 export default function DevicesPage() {
   const [status, setStatus] = useState("idle");
@@ -12,6 +13,8 @@ export default function DevicesPage() {
   const [query, setQuery] = useState("");
   const [type, setType] = useState("");
   const [sort, setSort] = useState({ key: "brand", direction: "asc"});
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
 
   useEffect(() => {
     let ignore = false;
@@ -45,7 +48,19 @@ export default function DevicesPage() {
     } else {
       setSort({ key, direction: "asc"});
     }
-  }
+  };
+  const handleQueryChange = (query) => {
+    setQuery(query);
+    setPage(1);
+  };
+  const handleTypeChange = (type) => {
+    setType(type);
+    setPage(1);
+  };
+  const handlePerPageChange = (perPage) => {
+    setPerPage(perPage);
+    setPage(1);
+  };
 
   if (status === "idle") return <p>Popis još nije zatražen.</p>;
   if (status === "loading") return <p>Učitavanje uređaja...</p>;
@@ -55,14 +70,17 @@ export default function DevicesPage() {
 
   const visibleDevices = sortDevices(
     filterDevices(devices, {query, type}), sort);
+  const pageCount = getPageCount(visibleDevices.length, perPage);
+  const currentPage = Math.min(page, pageCount);
+  const pageDevices = paginate(visibleDevices, currentPage, perPage);
 
   return (
     <>
       <DeviceFilters
         query={query}
         type={type}
-        onQueryChange={setQuery}
-        onTypeChange={setType}
+        onQueryChange={handleQueryChange}
+        onTypeChange={handleTypeChange}
       />
       {visibleDevices.length === 0 ? (
         <p>Nijedan uređaj ne odgovara pretrazi.</p>
@@ -82,7 +100,7 @@ export default function DevicesPage() {
               sort={sort} onSort={handleSort} />
             </tr>
           </thead>
-          <tbody>{visibleDevices.map(device =>
+          <tbody>{pageDevices.map(device =>
             <tr key={device.id}>
               <td>{device.brand}</td>
               <td>{device.model}</td>
@@ -93,7 +111,15 @@ export default function DevicesPage() {
           )}
           </tbody>
         </table>
+
         )}
+        <Pagination
+          page={currentPage}
+          pageCount={pageCount}
+          perPage={perPage}
+          onPageChange={setPage}
+          onPerPageChange={handlePerPageChange}
+          />
     </>
   );
 }
